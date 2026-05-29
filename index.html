@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visão 2050 | O Futuro do Brasil e do Mundo</title>
+    
+    <!-- Fonts: Inter (Helvetica alternative for web) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        appleDark: '#1d1d1f',
+                        appleGray: '#f5f5f7',
+                        appleLightText: '#86868b',
+                        appleBlue: '#0066cc',
+                        chartGdp: '#34d399',
+                        chartTemp: '#fbbf24',
+                        chartTrade: '#60a5fa',
+                        chartDef: '#9ca3af',
+                        chartPov: '#f87171'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #1d1d1f;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .fade-in {
+            animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        
+        .smooth-transition {
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .bar-fill {
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Dados estatísticos baseados estritamente nos gráficos do Relatório BCG (Capítulos 2 a 5 e Anexos)
+        const scenarios = [
+            {
+                id: 'ia',
+                title: 'Abundância de IA',
+                subtitle: 'A revolução da produtividade.',
+                description: 'A cooperação global resultou em uma IA segura e em energia limpa abundante. A humanidade trabalha menos e vive mais, impulsionada por saltos exponenciais de eficiência tecnológica e social.',
+                image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1920',
+                metrics: [
+                    { label: 'PIB Global (CAGR)', value: 5.0, unit: '%', text: '+5.0%', color: 'bg-chartGdp', max: 6, note: 'Produtividade: +5,7% a.a.' },
+                    { label: 'Aquecimento', value: 2.2, unit: '°C', text: '+2.2°C', color: 'bg-chartTemp', max: 3.5, note: 'Emissões caem via captura de carbono (IA).' },
+                    { label: 'Comércio / PIB', value: 55, unit: '%', text: '55%', color: 'bg-chartTrade', max: 70, note: 'Comércio aberto digitalizado.' },
+                    { label: 'Defesa / PIB', value: 2.5, unit: '%', text: '2.5%', color: 'bg-chartDef', max: 10, note: 'Estabilidade global mantida.' },
+                    { label: 'Pobreza Extrema', value: 6.0, unit: '%', text: '6.0%', color: 'bg-chartPov', max: 15, note: 'Renda básica global financiada por IA.' }
+                ],
+                extraMetrics: [
+                    { 
+                        label: 'Democracias', value: '60%', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z', source: 'Métrica 8',
+                        insight: 'A estabilidade política global favorece o Brasil como porto seguro. Capital estrangeiro fluirá para países com instituições fortes e energia limpa para sustentar infraestrutura de IA.'
+                    },
+                    { 
+                        label: 'Eletricidade Limpa', value: '85%', icon: 'M13 10V3L4 14h7v7l9-11h-7z', source: 'Métrica 18',
+                        insight: 'A transição foi consolidada. O prêmio competitivo do Brasil não será mais "ter energia limpa", mas sim a eficiência e o custo da transmissão em hiperescala.'
+                    },
+                    { 
+                        label: 'Felicidade Global', value: '6.5', note: 'Índice de 0 a 10', icon: 'M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', source: 'Métrica 16',
+                        insight: 'Com a IA libertando tempo, o consumo migra da sobrevivência para a autorrealização. Mercados focados em bem-estar, longevidade e turismo vivencial explodirão.'
+                    }
+                ],
+                brazil: {
+                    statLabel: 'Média de Jornada de Trabalho',
+                    statValue: '1.600h',
+                    statNote: 'Queda de 25% (Fonte: Anexo 2, Métrica 12)',
+                    impact: 'O Celeiro Tecnológico',
+                    details: 'O BCG projeta que a jornada média global cairá vertiginosamente. Com a IA substituindo funções cognitivas rotineiras, a matriz energética limpa do Brasil se torna o grande ímã para a infraestrutura de data centers globais. A agricultura, 100% autônoma e guiada por IA física, quebra recordes de safra consecutivamente.',
+                    insightAction: 'Prepare-se para empresas "Only-AI".',
+                    insightDetails: 'Empresas operadas exclusivamente por agentes de IA mudarão a competição em custo. No Brasil, invista agora em arquiteturas modulares de dados e requalifique as equipes para funções de alto julgamento crítico e empatia, onde as máquinas falham.'
+                }
+            },
+            {
+                id: 'blocos',
+                title: 'Blocos em Batalha',
+                subtitle: 'O mundo fragmentado.',
+                description: 'A globalização recuou aos níveis da Guerra Fria. O mundo se divide em alianças protecionistas. O comércio desaba, a liberdade decai e o dinamismo corporativo é sufocado pelos orçamentos militares recordes.',
+                image: 'https://images.unsplash.com/photo-1580137189272-c9379f8864fd?auto=format&fit=crop&q=80&w=1920',
+                metrics: [
+                    { label: 'PIB Global (CAGR)', value: 1.8, unit: '%', text: '+1.8%', color: 'bg-chartGdp', max: 6, note: 'Produtividade despenca para +1,0% a.a.' },
+                    { label: 'Aquecimento', value: 2.1, unit: '°C', text: '+2.1°C', color: 'bg-chartTemp', max: 3.5, note: 'Clima usado como arma geopolítica.' },
+                    { label: 'Comércio / PIB', value: 35, unit: '%', text: '35%', color: 'bg-chartTrade', max: 70, note: 'Queda drástica desde os 57% de 2024.' },
+                    { label: 'Defesa / PIB', value: 7.0, unit: '%', text: '7.0%', color: 'bg-chartDef', max: 10, note: 'Militarização asfixia investimentos civis.' },
+                    { label: 'Pobreza Extrema', value: 10.0, unit: '%', text: '10%', color: 'bg-chartPov', max: 15, note: 'Restrições comerciais afetam países pobres.' }
+                ],
+                extraMetrics: [
+                    { 
+                        label: 'Democracias', value: '25%', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z', source: 'Métrica 8',
+                        insight: 'O autoritarismo fragmenta mercados. Empresas multinacionais precisarão de operações hiper-locais (local-for-local) para sobreviver a barreiras ideológicas e sanções cambiais.'
+                    },
+                    { 
+                        label: 'Eletricidade Limpa', value: '55%', icon: 'M13 10V3L4 14h7v7l9-11h-7z', source: 'Métrica 18',
+                        insight: 'A transição verde trava. A "segurança energética nacional" supera a sustentabilidade. Combustíveis fósseis de transição no Brasil ganham uma indesejada sobrevida de ouro.'
+                    },
+                    { 
+                        label: 'Felicidade Global', value: '4.9', note: 'Queda de 10% vs 2024', icon: 'M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', source: 'Métrica 16',
+                        insight: 'Sociedade sob estresse crônico por instabilidade global. Produtos B2B e B2C que ofereçam segurança explícita, previsibilidade e escapismo terão margens altíssimas.'
+                    }
+                ],
+                brazil: {
+                    statLabel: 'Exportações / PIB',
+                    statValue: '35%',
+                    statNote: 'Retrocesso comercial aos níveis pré-1980',
+                    impact: 'Pragmatismo do Sul Global',
+                    details: 'O relatório é claro: países emergentes que souberem se posicionar lucrarão. O Brasil e a Índia ganham relevância vital ao adotar o "multialinhamento". Fornecendo minérios críticos e alimentos para blocos rivais simultaneamente, o Brasil atinge um poder de barganha geopolítico histórico.',
+                    insightAction: 'Construa cadeias redundantes.',
+                    insightDetails: 'A eficiência cede lugar à resiliência. Cadeias de suprimento globais e únicas serão fatais. Empresas brasileiras devem criar "hedges", regionalizando fornecedores e flexibilizando linhas de produção para mercados locais e intra-blocos.'
+                }
+            },
+            {
+                id: 'clima',
+                title: 'Coalizão Climática',
+                subtitle: 'A resiliência custa caro.',
+                description: 'Choques forçaram a criação de um "clube do clima" global com taxação rigorosa do carbono. O crescimento econômico foi freado pelas taxas e custo de vida, mas o planeta evitou os pontos irreversíveis de colapso.',
+                image: 'https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&q=80&w=1920',
+                metrics: [
+                    { label: 'PIB Global (CAGR)', value: 2.5, unit: '%', text: '+2.5%', color: 'bg-chartGdp', max: 6, note: 'Freado por investimentos em resiliência.' },
+                    { label: 'Aquecimento', value: 1.8, unit: '°C', text: '+1.8°C', color: 'bg-chartTemp', max: 3.5, note: 'Meta climática quase alcançada.' },
+                    { label: 'Comércio / PIB', value: 45, unit: '%', text: '45%', color: 'bg-chartTrade', max: 70, note: 'Regulado por pegada de carbono.' },
+                    { label: 'Defesa / PIB', value: 2.0, unit: '%', text: '2.0%', color: 'bg-chartDef', max: 10, note: 'Cooperação reduz orçamentos de guerra.' },
+                    { label: 'Pobreza Extrema', value: 4.0, unit: '%', text: '4.0%', color: 'bg-chartPov', max: 15, note: 'Cai pela metade vs 2025 (Dividendos verdes).' }
+                ],
+                extraMetrics: [
+                    { 
+                        label: 'Democracias', value: '55%', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z', source: 'Métrica 8',
+                        insight: 'A governança climática global reescreve a política. A conformidade regulatória rigorosa (ESG real, não marketing) será o único passaporte para operar em mercados AAA.'
+                    },
+                    { 
+                        label: 'Eletricidade Limpa', value: '92%', icon: 'M13 10V3L4 14h7v7l9-11h-7z', source: 'Métrica 18',
+                        insight: 'O carbono fóssil vira um passivo tóxico. A eletrificação total de frotas e indústrias no Brasil deixa de ser um "diferencial de marca" para ser requisito básico de operação.'
+                    },
+                    { 
+                        label: 'Felicidade Global', value: '6.0', note: 'Estabilidade social', icon: 'M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', source: 'Métrica 16',
+                        insight: 'Estabilidade, porém com custo de vida elevado. O consumidor valorizará a durabilidade extrema, a economia circular e a eficiência sobre a obsolescência programada.'
+                    }
+                ],
+                brazil: {
+                    statLabel: 'Preço Global do Carbono',
+                    statValue: 'US$ 300',
+                    statNote: 'Por tonelada. O novo ouro global.',
+                    impact: 'A Superpotência Verde',
+                    details: 'Com a matriz de energia fóssil desabando e o carbono rigidamente tabelado a US$ 300/ton, o Brasil se consolida como credor mundial. Soluções baseadas na natureza, preservação e agricultura de baixo carbono substituem os motores econômicos fósseis do século XX.',
+                    insightAction: 'Monetize a descarbonização.',
+                    insightDetails: 'Integrar sistemas nativos de MRV (Monitoramento, Relato e Verificação) não é mais ESG, é "Core Business". Líderes devem redesenhar processos agora para emitir créditos auditáveis, superando as barreiras do mercado europeu (CBAM).'
+                }
+            },
+            {
+                id: 'darwin',
+                title: 'Darwinismo Digital',
+                subtitle: 'A lei do mais forte.',
+                description: 'Sem regulação, a tecnologia corporativa prospera vertiginosamente e o Estado encolhe. O topo da pirâmide lucra, enquanto a extrema desigualdade, a desinformação e as catástrofes climáticas crônicas esmagam as economias mais frágeis.',
+                image: 'https://images.unsplash.com/photo-1603533867307-b354255e3c32?auto=format&fit=crop&q=80&w=1920',
+                metrics: [
+                    { label: 'PIB Global (CAGR)', value: 4.0, unit: '%', text: '+4.0%', color: 'bg-chartGdp', max: 6, note: 'Crescimento alto, porém não-inclusivo.' },
+                    { label: 'Aquecimento', value: 2.5, unit: '°C', text: '+2.5°C', color: 'bg-chartTemp', max: 3.5, note: 'Colapso de ecossistemas; Adaptação local.' },
+                    { label: 'Comércio / PIB', value: 61, unit: '%', text: '61%', color: 'bg-chartTrade', max: 70, note: 'Altamente globalizado via Tech.' },
+                    { label: 'Defesa / PIB', value: 4.0, unit: '%', text: '4.0%', color: 'bg-chartDef', max: 10, note: 'Tecnologia civil e militar se misturam.' },
+                    { label: 'Pobreza Extrema', value: 12.0, unit: '%', text: '12%', color: 'bg-chartPov', max: 15, note: 'Impacto de secas e trabalho precário.' }
+                ],
+                extraMetrics: [
+                    { 
+                        label: 'Democracias', value: '30%', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z', source: 'Métrica 8',
+                        insight: 'O Estado encolhe. Megacorporações assumem. A governança privada, monopólios de dados e a blindagem jurídica particular ditarão as regras do jogo do mercado.'
+                    },
+                    { 
+                        label: 'Eletricidade Limpa', value: '60%', icon: 'M13 10V3L4 14h7v7l9-11h-7z', source: 'Métrica 18',
+                        insight: 'O clima colapsa. O capital não focará na mitigação (redução), mas na Adaptação Climática (ex: dessalinização, abrigos térmicos, resiliência estrutural privada).'
+                    },
+                    { 
+                        label: 'Felicidade Global', value: '4.5', note: 'Colapso psicológico social', icon: 'M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', source: 'Métrica 16',
+                        insight: 'Estratégias "winner-takes-all" prevalecem num mundo fraturado. O mercado de consumo se divide: ofertas hiper-premium para o 1% e ultrabaixo custo para a massa esgotada.'
+                    }
+                ],
+                brazil: {
+                    statLabel: 'Impacto no PIB Nacional',
+                    statValue: '-18%',
+                    statNote: 'Perdas Climáticas Estruturais (Fonte: BCG Anexo 6)',
+                    impact: 'O Colapso: Seca e Savanização',
+                    details: 'O modelo estatístico do BCG é drástico: o Brasil lidera as perdas globais, perdendo 18% do PIB até 2050 (EUA perde 10%, Europa 9%). Sem regulação verde, a Amazônia atinge o ponto de não-retorno, provocando secas brutais que paralisam o agronegócio e a hidreletricidade.',
+                    insightAction: 'Assuma o papel do Estado.',
+                    insightDetails: 'Em um país com instituições paralisadas, as corporações viram refúgios. Empresas terão que investir pesadamente em infraestrutura privada (dessalinização, serviços de saúde in-house, segurança robusta) para garantir a continuidade operacional.'
+                }
+            }
+        ];
+
+        const strategicMoves = [
+            { 
+                id: 1,
+                title: 'Resiliência Estrutural', 
+                short: 'Eficiência cede espaço à redundância.',
+                desc: 'A era da "eficiência máxima" baseada em estoques "just-in-time" e fornecedores globais únicos acabou. Em qualquer um dos 4 cenários, o Brasil deve garantir autossuficiência em tecnologias críticas, água e minerais, construindo opções logísticas regionais blindadas contra choques.',
+                image: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80&w=1920' 
+            },
+            { 
+                id: 2,
+                title: 'Repensar Talentos', 
+                short: 'Força de trabalho sênior e IA.',
+                desc: 'A demografia é inegociável: a população do Brasil e da OCDE está envelhecendo rapidamente (reduzindo a base ativa) e a IA está extinguindo as tarefas cognitivas de base. As empresas devem reter e requalificar os profissionais de 40 a 60 anos, transformando-os em gestores de algoritmos.',
+                image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1920' 
+            },
+            { 
+                id: 3,
+                title: 'Papel Social Corporativo', 
+                short: 'Preenchendo o vácuo institucional.',
+                desc: 'Em cenários de extremo estresse climático ou crise geopolítica, os governos locais falharão em prover infraestrutura básica. As corporações que prosperarem serão as que assumirem parte da gestão de saúde, previdência e segurança das suas equipes e comunidades locais.',
+                image: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&q=80&w=1920' 
+            },
+            { 
+                id: 4,
+                title: 'Confiança Digital', 
+                short: 'A verdade como principal ativo.',
+                desc: 'Com a democratização das IAs generativas e deepfakes, fraudes digitais se tornarão banais. O mercado pagará um "premium" por organizações com arquitetura modular blindada, rastreabilidade inegável (blockchain) e governança auditável de inteligência artificial.',
+                image: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?auto=format&fit=crop&q=80&w=1920' 
+            },
+            { 
+                id: 5,
+                title: 'Inteligência de Sinais', 
+                short: 'Ciclos de decisão em tempo real.',
+                desc: 'O planejamento estratégico anual é obsoleto para a volatilidade de 2050. Organizações de ponta devem criar "war rooms" digitais abastecidos por dados macroeconômicos e climáticos, que detectem anomalias na cadeia de suprimentos e ajustem a produção em questão de dias.',
+                image: 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&q=80&w=1920' 
+            }
+        ];
+
+        // Componente de Gráfico de Barras Elegante
+        const MetricBar = ({ label, text, value, max, color, note }) => {
+            const widthPercentage = Math.min((value / max) * 100, 100);
+            
+            return (
+                <div className="mb-6">
+                    <div className="flex justify-between items-end mb-1">
+                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">{label}</span>
+                        <span className="text-xl font-extrabold text-appleDark">{text}</span>
+                    </div>
+                    <div className="text-[10px] text-gray-400 font-medium mb-2 leading-tight">
+                        {note}
+                    </div>
+                    <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                        <div 
+                            className={`h-full rounded-full bar-fill ${color}`} 
+                            style={{ width: `${widthPercentage}%` }}
+                        ></div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [activeScenario, setActiveScenario] = useState(scenarios[0]);
+            const [showInsight, setShowInsight] = useState(false);
+            const [activeMove, setActiveMove] = useState(1);
+
+            useEffect(() => {
+                setShowInsight(false);
+            }, [activeScenario]);
+
+            const activeMoveData = strategicMoves.find(m => m.id === activeMove) || strategicMoves[0];
+
+            return (
+                <div className="min-h-screen bg-appleGray">
+                    {/* Header Premium */}
+                    <header className="pt-24 pb-16 px-6 max-w-5xl mx-auto text-center">
+                        <p className="text-xs font-bold tracking-widest text-appleBlue uppercase mb-6 fade-in">
+                            Perspectiva Executiva • Masterclass BCG
+                        </p>
+                        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-appleDark mb-8 fade-in delay-100">
+                            Projetando 2050.
+                        </h1>
+                        <div className="fade-in delay-200">
+                            <p className="text-xl md:text-2xl text-gray-700 font-light max-w-3xl mx-auto leading-relaxed mb-6">
+                                Decisões estruturais tomadas hoje definem a sobrevivência corporativa das próximas décadas. 
+                            </p>
+                            <p className="text-base md:text-lg text-gray-500 font-medium max-w-3xl mx-auto leading-relaxed bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                                Com base em 100 indicadores do relatório <strong>"Além do Amanhã" (BCG Henderson Institute, 2026)</strong>, cruzamos os dados globais para criar um <strong>Dossiê Analítico para o Brasil</strong>. Este material é ancorado por estatísticas diretas, gráficos comparativos e diretrizes para a alta liderança.
+                            </p>
+                        </div>
+                    </header>
+
+                    {/* Navigation / Pílulas de Cenários */}
+                    <div className="max-w-6xl mx-auto px-6 mb-12 fade-in delay-300">
+                        <div className="flex flex-col sm:flex-row justify-center gap-3">
+                            {scenarios.map((s) => (
+                                <button 
+                                    key={s.id}
+                                    onClick={() => setActiveScenario(s)}
+                                    className={`px-8 py-4 rounded-full font-bold text-sm sm:text-base smooth-transition border shadow-sm ${
+                                        activeScenario.id === s.id 
+                                        ? 'bg-appleDark text-white border-transparent scale-105 shadow-xl' 
+                                        : 'bg-white text-gray-600 hover:bg-gray-50 border-gray-200 hover:scale-105'
+                                    }`}
+                                >
+                                    {s.title}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Main Content Area - Layout de Cockpit */}
+                    <div className="max-w-7xl mx-auto px-6 pb-24 fade-in smooth-transition">
+                        
+                        {/* Bloco Superior: Visual + Descrição */}
+                        <div className="bg-white rounded-t-[2.5rem] overflow-hidden border border-gray-200 border-b-0 shadow-lg flex flex-col lg:flex-row relative z-10">
+                            <div className="lg:w-1/2 relative min-h-[400px]">
+                                <img 
+                                    src={activeScenario.image} 
+                                    alt={activeScenario.title} 
+                                    className="absolute inset-0 w-full h-full object-cover smooth-transition duration-700"
+                                    key={activeScenario.image} 
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-tr from-black/90 via-black/40 to-transparent"></div>
+                                <div className="absolute bottom-0 left-0 p-10 md:p-14 text-white w-full">
+                                    <h2 className="text-4xl md:text-5xl font-extrabold mb-3 tracking-tight drop-shadow-xl">{activeScenario.title}</h2>
+                                    <p className="text-xl md:text-2xl font-medium text-gray-200 mb-0 drop-shadow-md">{activeScenario.subtitle}</p>
+                                </div>
+                            </div>
+                            <div className="lg:w-1/2 p-10 md:p-14 flex items-center bg-white">
+                                <p className="text-lg md:text-xl text-gray-600 leading-relaxed font-light">
+                                    {activeScenario.description}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Bloco Central: Data Dashboard Global Extendido */}
+                        <div className="bg-gray-50 border-x border-gray-200 flex flex-col lg:flex-row relative z-10">
+                            
+                            {/* Painel Global (Gráficos Principais) */}
+                            <div className="lg:w-[45%] p-10 md:p-14 border-r border-gray-200">
+                                <h3 className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-8 flex items-center">
+                                    <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                    Indicadores Econômicos Globais
+                                </h3>
+                                <div>
+                                    {activeScenario.metrics.map((metric, idx) => (
+                                        <MetricBar 
+                                            key={idx + activeScenario.id} 
+                                            label={metric.label} 
+                                            text={metric.text} 
+                                            value={metric.value} 
+                                            max={metric.max} 
+                                            color={metric.color} 
+                                            note={metric.note}
+                                        />
+                                    ))}
+                                    <p className="text-[10px] text-gray-400 font-medium italic text-right mt-4">
+                                        *Referência: BCG "Além do amanhã", Capítulos 2-5
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Painel Secundário (Cards Sociais/Tech) COM INSIGHTS */}
+                            <div className="lg:w-[55%] p-10 md:p-14 bg-white flex flex-col justify-start overflow-hidden">
+                                <h3 className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-8 flex items-center">
+                                    <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Sociedade & Tecnologia (2050)
+                                </h3>
+                                <div className="flex flex-col gap-4">
+                                    {activeScenario.extraMetrics.map((extra, idx) => (
+                                        <div key={idx} className="bg-appleGray p-5 rounded-2xl border border-gray-100 flex flex-col">
+                                            <div className="flex items-start justify-between mb-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="p-2 bg-white rounded-lg shadow-sm text-appleDark">
+                                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={extra.icon}></path>
+                                                        </svg>
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-xl font-extrabold text-appleDark tracking-tight leading-none">{extra.value}</div>
+                                                        <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wide mt-1">{extra.label}</div>
+                                                    </div>
+                                                </div>
+                                                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">{extra.source}</span>
+                                            </div>
+                                            
+                                            {/* Insight Estratégico (O Foresight Executivo) */}
+                                            <div className="bg-white p-4 rounded-xl border border-gray-100 mt-2">
+                                                <span className="text-[10px] font-extrabold text-appleBlue uppercase tracking-widest flex items-center mb-1.5">
+                                                    <svg className="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                                    Insight Estratégico
+                                                </span>
+                                                <p className="text-xs text-gray-600 leading-relaxed font-medium">
+                                                    {extra.insight}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Bloco Inferior: Dossiê Brasil (Cruza Globais x Brasil) */}
+                        <div className={`rounded-b-[2.5rem] shadow-xl overflow-hidden relative z-20 smooth-transition ${activeScenario.id === 'darwin' ? 'bg-red-900' : 'bg-appleDark'} text-white`}>
+                            <div className="p-10 md:p-14">
+                                <div className="flex flex-col md:flex-row justify-between items-start mb-10 border-b border-white/20 pb-8">
+                                    <div>
+                                        <h3 className="text-xs font-extrabold uppercase tracking-widest text-gray-400 flex items-center mb-2">
+                                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"></path></svg>
+                                            Dossiê Executivo: Brasil
+                                        </h3>
+                                        <h4 className="text-3xl md:text-4xl font-bold tracking-tight max-w-xl">
+                                            {activeScenario.brazil.impact}
+                                        </h4>
+                                    </div>
+                                    <div className="mt-6 md:mt-0 md:text-right bg-white/10 p-5 rounded-2xl backdrop-blur-sm border border-white/10">
+                                        <div className={`text-4xl md:text-5xl font-black tracking-tighter ${activeScenario.id === 'darwin' ? 'text-red-300' : 'text-white'}`}>
+                                            {activeScenario.brazil.statValue}
+                                        </div>
+                                        <div className="text-xs font-bold text-gray-300 uppercase tracking-widest mt-1">
+                                            {activeScenario.brazil.statLabel}
+                                        </div>
+                                        <div className="text-[10px] text-gray-400 mt-2 italic max-w-[200px]">{activeScenario.brazil.statNote}</div>
+                                    </div>
+                                </div>
+
+                                <p className="text-gray-300 leading-relaxed mb-8 text-lg font-light max-w-4xl">
+                                    {activeScenario.brazil.details}
+                                </p>
+                                
+                                {/* Insight Card Interativo */}
+                                <div className="bg-white/10 rounded-2xl p-1 border border-white/20 max-w-4xl">
+                                    <button 
+                                        onClick={() => setShowInsight(!showInsight)}
+                                        className="w-full text-left px-6 py-5 flex justify-between items-center focus:outline-none"
+                                    >
+                                        <span className="font-bold text-sm tracking-wide flex items-center">
+                                            <span className="w-2 h-2 rounded-full bg-appleBlue mr-3"></span>
+                                            DIRETRIZ ESTRATÉGICA (AÇÃO IMEDIATA)
+                                        </span>
+                                        <svg className={`w-5 h-5 text-gray-400 smooth-transition ${showInsight ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    
+                                    <div className={`overflow-hidden smooth-transition px-6 ${showInsight ? 'max-h-60 pb-6 opacity-100' : 'max-h-0 opacity-0 pb-0'}`}>
+                                        <div className="border-t border-white/20 pt-5 mt-1">
+                                            <h5 className="font-extrabold text-white text-lg mb-2">{activeScenario.brazil.insightAction}</h5>
+                                            <p className="text-base text-gray-300 leading-relaxed font-light">{activeScenario.brazil.insightDetails}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Section: Movimentos Sem Arrependimento */}
+                    <div className="bg-white py-24 border-t border-gray-200">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="text-center mb-16">
+                                <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-appleDark mb-6">5 Movimentos Protetivos</h2>
+                                <p className="text-lg md:text-xl text-gray-500 font-light leading-relaxed max-w-3xl mx-auto">
+                                    Aja agora. Para o Brasil e o mundo, o relatório do BCG converge nestas decisões estruturais vitais ("No-regret moves") detalhadas no Capítulo 7 do relatório oficial.
+                                </p>
+                            </div>
+
+                            <div className="flex flex-col lg:flex-row gap-6 bg-appleGray rounded-[2.5rem] p-4 lg:p-6 border border-gray-200 shadow-sm">
+                                
+                                {/* Left Side: Dynamic Image */}
+                                <div className="lg:w-1/2 relative rounded-[2rem] overflow-hidden min-h-[350px] lg:min-h-[550px] shadow-lg">
+                                    <img 
+                                        src={activeMoveData.image} 
+                                        alt={activeMoveData.title} 
+                                        className="absolute inset-0 w-full h-full object-cover smooth-transition duration-500"
+                                        key={activeMoveData.image}
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+                                    <div className="absolute bottom-0 left-0 p-8 md:p-10 w-full text-white">
+                                        <div className="inline-block bg-appleBlue text-white px-3 py-1.5 rounded-full text-xs font-extrabold tracking-widest uppercase mb-4 shadow-sm">
+                                            Movimento {activeMoveData.id}
+                                        </div>
+                                        <h3 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-2 drop-shadow-md">
+                                            {activeMoveData.title}
+                                        </h3>
+                                        <p className="text-lg text-gray-200 font-medium drop-shadow">
+                                            {activeMoveData.short}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Right Side: Accordion Menu */}
+                                <div className="lg:w-1/2 flex flex-col justify-center space-y-2 lg:pl-4">
+                                    {strategicMoves.map((move) => (
+                                        <div 
+                                            key={move.id} 
+                                            onClick={() => setActiveMove(move.id)}
+                                            className={`rounded-2xl cursor-pointer overflow-hidden border smooth-transition ${
+                                                activeMove === move.id 
+                                                ? 'bg-white border-gray-200 shadow-md' 
+                                                : 'bg-transparent border-transparent hover:bg-gray-200'
+                                            }`}
+                                        >
+                                            <div className="p-5 md:p-6 flex justify-between items-center">
+                                                <h4 className={`text-lg md:text-xl font-bold tracking-tight ${activeMove === move.id ? 'text-appleDark' : 'text-gray-500'}`}>
+                                                    <span className={`mr-3 ${activeMove === move.id ? 'text-appleBlue' : 'text-gray-400'}`}>0{move.id}.</span> 
+                                                    {move.title}
+                                                </h4>
+                                                <div className={`w-8 h-8 flex items-center justify-center rounded-full smooth-transition ${activeMove === move.id ? 'bg-appleGray text-appleDark' : 'text-gray-400'}`}>
+                                                    <svg className={`w-5 h-5 smooth-transition ${activeMove === move.id ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className={`px-6 md:px-[4.5rem] overflow-hidden smooth-transition ${activeMove === move.id ? 'max-h-64 opacity-100 pb-6' : 'max-h-0 opacity-0 pb-0'}`}>
+                                                <p className="text-gray-600 leading-relaxed text-sm md:text-base font-medium">
+                                                    {move.desc}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Footer Oficial */}
+                    <footer className="py-16 bg-appleDark text-center border-t border-gray-800">
+                        <div className="max-w-4xl mx-auto px-6">
+                            <h5 className="text-xs font-extrabold text-gray-400 uppercase tracking-widest mb-4">Ancoragem Estatística & Fontes Oficiais</h5>
+                            <div className="text-xs text-gray-500 leading-relaxed font-light space-y-4">
+                                <p>
+                                    As informações consolidadas neste painel — incluindo os grandes números globais (como a queda de -25% na jornada de trabalho, os -18% do PIB Brasileiro, o preço do Carbono a US$ 300, etc.) — foram <strong>extraídas e embasadas estritamente nos Capítulos 2 a 5 e no Anexo 2 ("Metodologia e fontes")</strong> do relatório original.
+                                </p>
+                                <p>
+                                    <strong className="text-gray-300">Fonte Original:</strong> <em>"Além do amanhã: Quatro cenários para o Mundo de 2050"</em> (Abril de 2026), por Nikolaus Lang, Alan Iny, Ulrich Pidun et al., <strong>BCG Henderson Institute</strong>.
+                                </p>
+                                <p>
+                                    A curadoria de dados, o design de interação estilo "Executive Cockpit", a escolha imagética em alta resolução e o enfoque macroeconômico projetado para o Brasil foram orquestrados como um framework imersivo para auxiliar a tomada de decisão da alta liderança no cenário nacional.
+                                </p>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
